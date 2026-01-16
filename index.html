@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GCSE Chemistry Unit 10: Using Resources</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+
+        .perspective {
+            perspective: 1000px;
+        }
+
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-style: preserve-3d;
+            cursor: pointer;
+        }
+
+        .flip-card-inner.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            border-radius: 1.5rem;
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        }
+
+        .flip-card-front {
+            background-color: white;
+            color: #1e293b;
+            border: 1px solid #e2e8f0;
+        }
+
+        .flip-card-back {
+            background-color: #2563eb;
+            color: white;
+            transform: rotateY(180deg);
+        }
+
+        .progress-bar {
+            height: 8px;
+            border-radius: 4px;
+            background-color: #e2e8f0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: #2563eb;
+            transition: width 0.4s ease-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-800 flex flex-col items-center justify-center p-4">
+
+    <div id="app" class="w-full max-w-2xl mx-auto">
+        <!-- Header -->
+        <header class="text-center mb-10">
+            <h1 class="text-3xl font-bold text-slate-900 mb-2">Unit 10: Using Resources</h1>
+            <p class="text-slate-500 font-medium">GCSE Chemistry Interactive Revision</p>
+        </header>
+
+        <!-- Flashcards View -->
+        <div id="view-cards" class="w-full">
+            <div class="mb-4 flex justify-between items-center text-sm font-semibold text-slate-500">
+                <span id="card-counter" class="bg-slate-200 px-3 py-1 rounded-full text-slate-700">Card 1 of 18</span>
+                <span id="category-badge" class="px-3 py-1 bg-blue-100 text-blue-700 rounded-full uppercase tracking-wider text-xs">General</span>
+            </div>
+            
+            <div class="progress-bar mb-10">
+                <div id="card-progress" class="progress-fill" style="width: 0%;"></div>
+            </div>
+
+            <div class="perspective h-80 md:h-96 w-full mb-10">
+                <div id="flashcard" class="flip-card-inner" onclick="toggleFlipped()">
+                    <div class="flip-card-front">
+                        <h2 id="card-term" class="text-2xl md:text-3xl font-bold px-4 leading-tight">Loading...</h2>
+                    </div>
+                    <div class="flip-card-back">
+                        <p id="card-definition" class="text-lg md:text-xl leading-relaxed px-6">Loading definition...</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex flex-col items-center gap-6">
+                <div class="flex justify-center items-center gap-8">
+                    <button onclick="prevCard()" class="w-16 h-16 rounded-full bg-white shadow-lg border border-slate-100 flex items-center justify-center hover:bg-slate-50 active:scale-95 transition-all text-blue-600">
+                        <i class="fas fa-chevron-left text-2xl"></i>
+                    </button>
+                    <button onclick="toggleFlipped()" class="px-10 py-4 bg-blue-600 text-white font-bold rounded-2xl hover:bg-blue-700 shadow-lg shadow-blue-200 active:scale-95 transition-all uppercase tracking-widest text-sm">
+                        Show Answer
+                    </button>
+                    <button onclick="nextCard()" class="w-16 h-16 rounded-full bg-white shadow-lg border border-slate-100 flex items-center justify-center hover:bg-slate-50 active:scale-95 transition-all text-blue-600">
+                        <i class="fas fa-chevron-right text-2xl"></i>
+                    </button>
+                </div>
+                
+                <div class="flex gap-4 text-slate-400 text-xs font-medium uppercase tracking-tighter">
+                    <span><i class="fas fa-keyboard mr-1"></i> Space to flip</span>
+                    <span><i class="fas fa-mouse-pointer mr-1"></i> Click card to flip</span>
+                    <span><i class="fas fa-arrows-alt-h mr-1"></i> Arrows to move</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const flashcards = [
+            { term: "Sustainable Development", definition: "Development that meets the needs of current generations without compromising the ability of future generations to meet their own needs.", category: "sustainability" },
+            { term: "Potable Water", definition: "Water that is safe to drink. It is not chemically pure water as it contains dissolved substances.", category: "water" },
+            { term: "Sterilising Agents", definition: "Used to kill microbes in water. Common examples include chlorine, ozone, or ultra-violet light.", category: "water" },
+            { term: "Desalination", definition: "The process of removing salt from sea water to make it potable, often through distillation or reverse osmosis.", category: "water" },
+            { term: "Effluent", definition: "Liquid waste or sewage discharged into a river or the sea after preliminary treatment.", category: "waste" },
+            { term: "Sludge", definition: "The solid waste that settles out from sewage during sedimentation. It can be treated anaerobically to produce biogas.", category: "waste" },
+            { term: "Phytomining", definition: "Using plants to absorb metal compounds. The plants are harvested and burned to produce ash that contains metal compounds.", category: "metals" },
+            { term: "Bioleaching", definition: "Using bacteria to produce leachate solutions that contain metal compounds from low-grade ores.", category: "metals" },
+            { term: "Life Cycle Assessment (LCA)", definition: "An analysis of the environmental impact of a product throughout its entire life, from raw materials to disposal.", category: "sustainability" },
+            { term: "Renewable Resources", definition: "Resources that can be replaced at the same rate they are used, such as timber or solar energy.", category: "sustainability" },
+            { term: "Haber Process", definition: "An industrial process used to manufacture ammonia from nitrogen (from air) and hydrogen (from natural gas).", category: "industrial" },
+            { term: "Ammonia", definition: "The product of the Haber process (NH3), used mainly for the production of nitrogen-based fertilisers.", category: "industrial" },
+            { term: "NPK Fertilisers", definition: "Formulations containing salts of Nitrogen, Phosphorus, and Potassium in the right percentages to improve crop yield.", category: "industrial" },
+            { term: "Alloys", definition: "A mixture of two or more elements, at least one of which is a metal. Usually harder than pure metals because layers are distorted.", category: "materials" },
+            { term: "Thermosetting Polymers", definition: "Polymers that do not melt when heated because they have cross-links between polymer chains.", category: "materials" },
+            { term: "Corrosion", definition: "The destruction of materials by chemical reactions with substances in the environment (e.g., rusting of iron).", category: "materials" },
+            { term: "Galvanising", definition: "Protecting iron or steel by coating it with a layer of zinc, which acts as a sacrificial barrier.", category: "materials" },
+            { term: "Composite Materials", definition: "Materials made of two components: a reinforcement (fibres/fragments) and a matrix (binder) that surrounds it.", category: "materials" }
+        ];
+
+        let currentIndex = 0;
+
+        // Initialize
+        window.onload = () => {
+            renderCard();
+            setupKeyboardListeners();
+        };
+
+        function renderCard() {
+            const card = flashcards[currentIndex];
+            const cardInner = document.getElementById('flashcard');
+            
+            // If already flipped, flip back first before changing content
+            const wasFlipped = cardInner.classList.contains('flipped');
+            if (wasFlipped) {
+                cardInner.classList.remove('flipped');
+                setTimeout(() => updateText(card), 300);
+            } else {
+                updateText(card);
+            }
+        }
+
+        function updateText(card) {
+            document.getElementById('card-term').innerText = card.term;
+            document.getElementById('card-definition').innerText = card.definition;
+            document.getElementById('card-counter').innerText = `Card ${currentIndex + 1} of ${flashcards.length}`;
+            document.getElementById('category-badge').innerText = card.category;
+            document.getElementById('card-progress').style.width = `${((currentIndex + 1) / flashcards.length) * 100}%`;
+        }
+
+        function nextCard() {
+            currentIndex = (currentIndex + 1) % flashcards.length;
+            renderCard();
+        }
+
+        function prevCard() {
+            currentIndex = (currentIndex - 1 + flashcards.length) % flashcards.length;
+            renderCard();
+        }
+
+        function toggleFlipped() {
+            document.getElementById('flashcard').classList.toggle('flipped');
+        }
+
+        function setupKeyboardListeners() {
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'ArrowRight') nextCard();
+                if (e.key === 'ArrowLeft') prevCard();
+                if (e.key === ' ') {
+                    e.preventDefault();
+                    toggleFlipped();
+                }
+            });
+        }
+    </script>
+</body>
+</html>
